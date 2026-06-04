@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fiat Faucet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="noise"></div>
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Fiat Faucet home">
+      <span class="brand-mark">₣</span>
+      <span>Fiat Faucet</span>
+    </a>
+    <nav>
+      <a href="#trade">Trade</a>
+      <a href="#mechanism">Mechanism</a>
+      <a href="#vault">Vault</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <button id="connectWallet" class="wallet-btn">Connect Wallet</button>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="pill"><span></span> Solana in. Fiat-stable exit out.</div>
+        <h1>The faucet that converts sell pressure into a stable exit route.</h1>
+        <p>
+          Buy <strong>$FAUCET</strong> with SOL. When users exit, the dApp routes the sale toward USDC, giving the project a fiat-stable settlement layer instead of pure SOL exposure.
+        </p>
+        <div class="hero-actions">
+          <a class="primary" href="#trade">Open dApp</a>
+          <a class="secondary" href="#mechanism">How it works</a>
+        </div>
+        <div class="stats-row">
+          <div><strong id="solPrice">—</strong><span>SOL/USD</span></div>
+          <div><strong id="walletBalance">—</strong><span>Your SOL</span></div>
+          <div><strong id="networkLabel">Mainnet</strong><span>Network</span></div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="card-top">
+          <span>Live settlement path</span>
+          <b id="connectionStatus">Wallet not connected</b>
+        </div>
+        <div class="flow-orb">
+          <span>SOL</span>
+          <i></i>
+          <span>$FAUCET</span>
+          <i></i>
+          <span>USDC</span>
+        </div>
+        <div class="liquidity-meter">
+          <div class="meter-label"><span>Exit vault coverage</span><b id="coverageText">Pending config</b></div>
+          <div class="meter"><span id="coverageBar"></span></div>
+        </div>
+        <p class="muted">Real off-ramp to bank fiat requires a licensed provider. This dApp is wired for crypto-stable settlement through USDC first.</p>
+      </div>
+    </section>
+
+    <section id="trade" class="trade-section">
+      <div class="section-head">
+        <p>Trading terminal</p>
+        <h2>Connect. Buy. Sell into USDC.</h2>
+      </div>
+
+      <div class="terminal-grid">
+        <div class="trade-card">
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="buy">Buy</button>
+            <button class="tab" data-tab="sell">Sell</button>
+          </div>
+
+          <div class="panel active" id="buyPanel">
+            <label>SOL amount</label>
+            <div class="input-wrap">
+              <input id="buySol" type="number" min="0" step="0.01" value="0.10" />
+              <span>SOL</span>
+            </div>
+            <div class="quote-box">
+              <div><span>You receive</span><b id="buyReceive">— $FAUCET</b></div>
+              <div><span>USD value</span><b id="buyUsd">—</b></div>
+              <div><span>Route</span><b>SOL → $FAUCET</b></div>
+            </div>
+            <button id="buyButton" class="action-btn">Buy $FAUCET</button>
+            <p class="tiny">Buy transaction sends SOL to the configured treasury and expects backend/token program settlement.</p>
+          </div>
+
+          <div class="panel" id="sellPanel">
+            <label>$FAUCET amount</label>
+            <div class="input-wrap">
+              <input id="sellToken" type="number" min="0" step="1000" value="10000" />
+              <span>$FAUCET</span>
+            </div>
+            <div class="quote-box">
+              <div><span>Estimated exit</span><b id="sellReceive">— USDC</b></div>
+              <div><span>Stable value</span><b id="sellUsd">—</b></div>
+              <div><span>Route</span><b>$FAUCET → USDC</b></div>
+            </div>
+            <button id="sellButton" class="action-btn">Sell to USDC</button>
+            <p class="tiny">Sell execution uses Jupiter when a real mint + liquidity is configured.</p>
+          </div>
+        </div>
+
+        <aside class="status-card">
+          <h3>System status</h3>
+          <div class="status-list">
+            <div><span>Wallet</span><b id="walletAddress">Not connected</b></div>
+            <div><span>$FAUCET mint</span><b id="mintStatus">Needs config</b></div>
+            <div><span>Treasury</span><b id="treasuryStatus">Needs config</b></div>
+            <div><span>USDC settlement</span><b>Enabled</b></div>
+            <div><span>Jupiter route</span><b id="jupiterStatus">Ready</b></div>
+          </div>
+          <div id="txBox" class="tx-box">No transaction yet.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="mechanism" class="mechanism">
+      <div class="section-head">
+        <p>Mechanism</p>
+        <h2>The simple version.</h2>
+      </div>
+      <div class="steps">
+        <div><span>01</span><h3>Buy with SOL</h3><p>User connects Phantom and buys $FAUCET using SOL.</p></div>
+        <div><span>02</span><h3>Treasury captures flow</h3><p>The buy-side SOL can be sent to a treasury or routed through liquidity.</p></div>
+        <div><span>03</span><h3>Sell routes to USDC</h3><p>When users sell, the dApp tries to route $FAUCET into USDC, creating a fiat-stable exit denomination.</p></div>
+        <div><span>04</span><h3>Optional bank off-ramp</h3><p>A real fiat payout needs MoonPay, Coinbase Pay, Transak, Stripe Crypto, or another compliant provider.</p></div>
+      </div>
+    </section>
+
+    <section id="vault" class="vault">
+      <div>
+        <p class="eyebrow">Vault logic</p>
+        <h2>Not a fake promise. A configurable settlement layer.</h2>
+        <p>The front-end includes real Phantom connection, Solana balance reads, transaction creation, and Jupiter quote/swap integration points. Add your token mint, treasury wallet, and liquidity to make execution live.</p>
+      </div>
+      <div class="code-card">
+        <span>Config needed</span>
+        <pre><code>FAUCET_MINT = "your token mint"
+TREASURY_WALLET = "your treasury"
+USDC_MINT = mainnet USDC</code></pre>
+      </div>
+    </section>
+
+    <section id="faq" class="faq">
+      <div class="section-head">
+        <p>FAQ</p>
+        <h2>Important truth before launch.</h2>
+      </div>
+      <details open><summary>Can users never lose money?</summary><p>No. Nobody can honestly promise that. The mechanism reduces SOL price exposure by targeting USDC on exit, but token price, liquidity, fees, slippage, and vault coverage still matter.</p></details>
+      <details><summary>Can the site send fiat to banks by itself?</summary><p>No. Browser dApps cannot legally or technically pay bank fiat without an off-ramp partner, KYC, and backend settlement.</p></details>
+      <details><summary>What do I need before mainnet launch?</summary><p>A real token mint, liquidity pool, treasury wallet, swap route, backend settlement rules, and legal wording that avoids guaranteed-return claims.</p></details>
+    </section>
+  </main>
+
+  <footer>
+    <span>Fiat Faucet</span>
+    <p>Built for Solana settlement. Configure before mainnet use.</p>
+  </footer>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
